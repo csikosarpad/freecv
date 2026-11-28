@@ -1,15 +1,33 @@
 /* Print Stylesheet for CV Editor */
-/* Used for printing and PDF export */
+/* Used for browser printing and the browser's Save as PDF destination. */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
 
 @media print {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
   body {
     background-color: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .main-container {
     flex-direction: column;
-    height: auto;
-    width: auto;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
   }
 
   .sidebar {
@@ -18,19 +36,131 @@
 
   .editor-content {
     background-color: white;
-    height: auto;
-    width: auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
     padding: 0;
+    overflow: hidden;
   }
 
   .cv-frame {
-    width: 210mm;
-    height: 297mm;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    max-width: none;
     margin: 0;
     padding: 0;
     box-shadow: none;
     outline: none;
     page-break-after: always;
+    transform: none;
+    margin-bottom: 0;
+    overflow: hidden;
+    zoom: 1;
+  }
+
+  .cv-content {
+    min-height: 0;
+    grid-template-columns: 64mm minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .cv-frame header {
+    min-height: 88px;
+    padding: 13mm 12mm 9mm;
+  }
+
+  .header-display h2 {
+    font-size: 25pt;
+  }
+
+  .header-display h3 {
+    margin-top: 2mm;
+    font-size: 14pt;
+  }
+
+  .cv-content > aside {
+    padding: 12mm 5mm 10mm;
+  }
+
+  .cv-content > aside::before {
+    border-top-width: 5mm;
+    border-right-width: 32mm;
+    border-left-width: 32mm;
+  }
+
+  .cv-content > aside > h2 {
+    margin-bottom: 2.5mm;
+    font-size: 18pt;
+  }
+
+  .cv-content > aside > h2:not(:first-child) {
+    margin-top: 10mm;
+  }
+
+  .personal-display li,
+  .skill-name-input {
+    font-size: 10pt;
+  }
+
+  .skills-list {
+    gap: 2mm;
+  }
+
+  .skill-progress-container {
+    min-height: 3mm;
+  }
+
+  .skill-progress-bar,
+  progress {
+    height: 1.5mm;
+  }
+
+  .sidebar-list-section {
+    margin-top: 8mm;
+  }
+
+  .sidebar-list-section h2 {
+    margin-bottom: 2.5mm;
+    font-size: 16pt;
+  }
+
+  .sidebar-list {
+    gap: 3mm;
+  }
+
+  .sidebar-list-label {
+    font-size: 10pt;
+  }
+
+  .sidebar-list-value {
+    min-height: 0;
+    font-size: 9pt;
+  }
+
+  .sidebar-list-delete,
+  .sidebar-list-add {
+    display: none;
+  }
+
+  .sections-column {
+    padding: 12mm 10mm;
+  }
+
+  .dropzone + .dropzone {
+    margin-top: 8mm;
+  }
+
+  .section-title {
+    padding-bottom: 2mm;
+    font-size: 16pt;
+  }
+
+  .section-body {
+    margin-top: 3mm;
+    font-size: 10.5pt;
+    line-height: 1.55;
   }
 
   /* Hide all editing UI elements */
@@ -88,6 +218,7 @@
   }
 
   input[type='text'],
+  input[type='email'],
   input[type='range'],
   textarea {
     border: none;
@@ -113,9 +244,9 @@
     outline: none;
   }
 
-  progress {
-    display: block;
-    width: 100%;
-    height: 5px;
+  .skill-add-btn,
+  .section-add-btn,
+  .rich-text-toolbar {
+    display: none;
   }
 }

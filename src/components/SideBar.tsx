@@ -1,70 +1,165 @@
+import { useI18n } from '../i18n-context'
+import type { Locale } from '../i18n-data'
+import type { CVAccent, CVData, CVFont, CVScale } from '../App'
+
 interface SideBarProps {
   isSaving: boolean
+    canUndo: boolean
+    canRedo: boolean
+    theme: 'light' | 'dark'
+    locale: Locale
+    accent?: CVAccent
+    font?: CVFont
+    scale?: CVScale
+    visibility?: CVData['visibility']
+    onUndo: () => void
+    onRedo: () => void
+    onToggleTheme: () => void
+    onLocaleChange: (locale: Locale) => void
+    onAccentChange?: (accent: CVAccent) => void
+    onFontChange?: (font: CVFont) => void
+    onScaleChange?: (scale: CVScale) => void
+    onToggleBlockVisibility?: (block: 'personal' | 'skills' | 'links' | 'facts') => void
   onReset: () => void
+  onPrivacy?: () => void
+  onErase?: () => void
 }
 
-const SideBar = ({ isSaving, onReset }: SideBarProps) => {
-    const handlePDFExport = () => {
-        const element = document.querySelector('.cv-frame')
-        if (!element || !(element instanceof HTMLElement)) {
-            alert('CV frame not found')
-            return
-        }
-
-        // Dynamic import to avoid issues with SSR
-        import('html2pdf.js').then((html2pdf) => {
-            const options = {
-                margin: 0,
-                filename: 'my-cv.pdf',
-                image: { type: 'png' as const, quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { format: 'a4', orientation: 'portrait' as const },
-            }
-            html2pdf.default().set(options).from(element).save()
-        })
-    }
+const SideBar = ({
+    isSaving,
+    canUndo,
+    canRedo,
+    theme,
+    locale,
+    accent = 'slate',
+    font = 'sans',
+    scale = '100',
+    visibility,
+    onUndo,
+    onRedo,
+    onToggleTheme,
+    onLocaleChange,
+    onAccentChange = () => {},
+    onFontChange = () => {},
+    onScaleChange = () => {},
+    onToggleBlockVisibility = () => {},
+    onReset,
+    onPrivacy = () => {},
+    onErase = () => {},
+}: SideBarProps) => {
+    const { t } = useI18n()
     return (
         <aside className="sidebar frame-container" aria-label="Editor actions">
-            <h1>FREE CV Editor</h1>
+            <h1>{t('appTitle')}</h1>
             
             <div className="sidebar-status">
                 {isSaving && (
                     <output className="saving-status">
                         <span className="saving-dot">●</span>
-                        {' Saving...'}
+                        {` ${t('saving')}`}
                     </output>
                 )}
                 {!isSaving && (
                     <output className="saved-status">
-                        {'✓ Saved'}
+                        {`✓ ${t('saved')}`}
                     </output>
                 )}
             </div>
 
-            {/* <ul>
-                <li>Edit sections</li>
-                <li>Reorder blocks</li>
-                <li>Print CV</li>
-            </ul> */}
-
             <div className="sidebar-actions">
+                <div className="sidebar-preferences">
+                    <button onClick={onToggleTheme} className="button-secondary theme-button" type="button">
+                        <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
+                        {theme === 'light' ? t('darkMode') : t('lightMode')}
+                    </button>
+                    <label className="sidebar-select-field">
+                        <span>{t('language')}</span>
+                        <select
+                            className="sidebar-select"
+                            value={locale}
+                            onChange={(event) => onLocaleChange(event.target.value as Locale)}
+                        >
+                            <option value="en">{t('english')}</option>
+                            <option value="hu">{t('hungarian')}</option>
+                        </select>
+                    </label>
+                </div>
+                <div className="history-actions" aria-label={t('historyActions')}>
+                    <button onClick={onUndo} className="button-secondary" disabled={!canUndo}>
+                        {t('undo')}
+                    </button>
+                    <button onClick={onRedo} className="button-secondary" disabled={!canRedo}>
+                        {t('redo')}
+                    </button>
+                </div>
                 <button 
                     onClick={() => globalThis.print()} 
                     className="button-print" 
-                    title="Print your CV"
+                    title={t('printCvTitle')}
                 >
-                    🖨️ Print CV
+                    {`▣ ${t('printCv')}`}
                 </button>
-                <button 
-                    onClick={handlePDFExport} 
-                    className="button-pdf" 
-                    title="Export CV as PDF"
-                >
-                    📄 Export PDF
+                <button onClick={onReset} className="button-reset" title={t('resetAllTitleAttr')}>
+                    {t('resetAll')}
                 </button>
-                <button onClick={onReset} className="button-reset" title="Reset all CV data">
-                    Reset All
+                <button type="button" className="button-security" onClick={onPrivacy}>
+                    {t('safeUse')}
                 </button>
+                <button type="button" className="button-erase" onClick={onErase}>
+                    {t('finishedErase')}
+                </button>
+                <div className="sidebar-settings">
+                    <fieldset className="sidebar-blocks">
+                        <legend>{t('visibleBlocks')}</legend>
+                        {(['personal', 'skills', 'links', 'facts'] as const).map((block) => (
+                            <label key={block}>
+                                <input
+                                    type="checkbox"
+                                    checked={visibility?.[block] !== false}
+                                    onChange={() => onToggleBlockVisibility(block)}
+                                />
+                                <span>{t(block === 'facts' ? 'additionalDetails' : block)}</span>
+                            </label>
+                        ))}
+                    </fieldset>
+                    <div className="palette-control" aria-label={t('colorPalette')}>
+                        {(['blue', 'slate', 'green', 'plum', 'sky', 'charcoal', 'teal', 'violet'] as CVAccent[]).map((color) => (
+                            <button
+                                key={color}
+                                type="button"
+                                className={`palette-swatch${accent === color ? ' selected' : ''}`}
+                                data-accent={color}
+                                onClick={() => onAccentChange(color)}
+                                aria-label={`${t('color')}: ${color}`}
+                                aria-pressed={accent === color}
+                            />
+                        ))}
+                    </div>
+                    <label className="sidebar-select-field">
+                        <span>{t('font')}</span>
+                        <select
+                            className="sidebar-select"
+                            value={font}
+                            onChange={(event) => onFontChange(event.target.value as CVFont)}
+                        >
+                            <option value="sans">{t('sansFont')}</option>
+                            <option value="serif">{t('serifFont')}</option>
+                            <option value="mono">{t('monoFont')}</option>
+                        </select>
+                    </label>
+                    <label className="sidebar-select-field">
+                        <span>{t('zoom')}</span>
+                        <select
+                            className="sidebar-select"
+                            value={scale}
+                            onChange={(event) => onScaleChange(event.target.value as CVScale)}
+                        >
+                            <option value="90">90%</option>
+                            <option value="100">100%</option>
+                            <option value="110">110%</option>
+                        </select>
+                    </label>
+                </div>
             </div>
         </aside>
     )

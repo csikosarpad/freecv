@@ -11,7 +11,7 @@ const STORAGE_DEBOUNCE_MS = 500
 export function useLocalStorage<T>(
   key: string,
   initialValue: T,
-): [T, (value: T | ((prev: T) => T)) => void, boolean] {
+): [T, (value: T | ((prev: T) => T)) => void, boolean, (value: T) => void] {
   const [value, setValue] = useState<T>(() => {
     try {
       const storedValue = localStorage.getItem(key)
@@ -24,9 +24,15 @@ export function useLocalStorage<T>(
 
   const [isSaving, setIsSaving] = useState(false)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const skipNextSaveRef = useRef(false)
 
   // Debounced save to localStorage
   useEffect(() => {
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false
+      return
+    }
+
     setIsSaving(true)
 
     if (timeoutRef.current) {
@@ -54,7 +60,21 @@ export function useLocalStorage<T>(
     setValue(newValue)
   }, [])
 
-  return [value, setValueWrapper, isSaving]
+  const clearPersistentValue = useCallback((nextValue: T) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
+    }
+    removeFromLocalStorage(key)
+    if (Object.is(value, nextValue)) {
+      return
+    }
+    skipNextSaveRef.current = true
+    setValue(nextValue)
+    setIsSaving(false)
+  }, [key, value])
+
+  return [value, setValueWrapper, isSaving, clearPersistentValue]
 }
 
 /**

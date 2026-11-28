@@ -1,639 +1,156 @@
 # Free CV Editor
 
-A modern CV editor web application built with React, TypeScript and Vite. Create, edit, and export your CV with drag-and-drop functionality, real-time persistence, and print-ready formatting.
+A browser-based CV editor built with React, TypeScript, and Vite. It provides inline CV editing, structured sidebar content, rich-text sections, local persistence, and A4 browser print/PDF output.
 
 ## Features
 
-✨ **Core Functionality**
-- 📝 **Editable CV Sections** - Add, edit, and delete CV sections with drag-to-reorder
-- 🎯 **Skills Management** - Add/edit/delete skills with progress sliders (0-100%)
-- 👤 **Personal Info Editing** - Update header (name, title) and contact details (phone, email)
-- 🔒 **Section Locking** - Lock sections to prevent accidental edits
-- ♻️ **Drag-and-Drop** - Reorder sections and skills with visual feedback
-- 💾 **Auto-Save** - Automatic persistence to browser localStorage (debounced 500ms)
-- 🔄 **Reset** - Clear all data and start fresh with confirmation
-
-📱 **Responsive Design**
-- Mobile-first design with breakpoints: 480px, 768px, 1024px, 1440px+
-- Optimized A4 page format (210mm × 297mm) for printing
-- Adaptive layout for all device sizes
-
-🖨️ **Print & Export**
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-- Print-ready view with clean styling
-- PDF export via html2pdf.js library
-- 2x scale for high-quality exports
-
-🧪 **Development**
-- Full TypeScript support with strict type safety
-- Comprehensive unit tests (Vitest + React Testing Library)
-- ESLint for code quality
-- Clean CSS architecture without Tailwind (vanilla CSS)
-
-## Tech Stack
-
-- **React 18.2** - UI framework
-- **TypeScript 5.2** - Type safety
-- **Vite 5.1** - Build tool & dev server
-- **pnpm 10.34** - Fast, efficient package manager
-- **Vitest + React Testing Library** - Testing framework
-- **html2pdf.js 0.14** - PDF export
-- **Vanilla CSS** - No utility frameworks, custom media queries
+### CV editing
+
+- Click-to-edit name, role, phone, and email
+- Add, edit, lock, delete, and reorder CV sections
+- Rich-text section bodies with bold, italic, underline, bulleted lists, and numbered lists
+- Add, duplicate, delete, and reorder skills
+- Editable skill levels with a thin progress line and endpoint marker
+- Add, edit, and delete links
+- Add, edit, and delete additional professional knowledge items
+- Show or hide Personal, Skills, Links, and Applied Knowledge blocks independently
+
+### Persistence and history
+
+- Debounced automatic save to browser `localStorage`
+- Undo/redo for CV document changes
+- Confirmation before deleting a section or resetting the document
+- Reset removes only this application's CV data
+- Existing stored CV data without links or knowledge items remains compatible
+
+### Appearance
+
+- Light and dark editor themes
+- Eight CV color palettes
+- Sans serif, serif, and monospace CV fonts
+- 90%, 100%, and 110% user zoom
+- Responsive automatic scaling for 2K and larger displays
+- English and Hungarian interface labels
+- Safe-use guidance for personal and shared devices
+- One-click, confirmed removal of all CV and appearance data
+
+### Print and PDF
+
+- A4 portrait print layout
+- Editor controls excluded from printed output
+- Browser-native print dialog
+- Select **Save as PDF** in the browser print destination for PDF output
+- Text-based PDF output without the large image conversion layer used by older approaches
 
 ## Getting started
+
+Requirements: Node.js and pnpm.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-## Scripts
+Open the local URL printed by Vite, normally `http://localhost:5173`.
 
-- `pnpm dev` - start development server (http://localhost:5174)
-- `pnpm build` - type-check and create production build
-- `pnpm preview` - preview the production build locally
-- `pnpm lint` - run ESLint with strict 0 warnings policy
-- `pnpm test` - run tests once
-- `pnpm test:watch` - run tests in watch mode
-- `pnpm test:coverage` - run tests with coverage report (60% target)
+## Commands
 
-## Testing
-
-The project uses **Vitest** with jsdom and **React Testing Library** for comprehensive testing.
-
-- Test setup file: `src/test/setup.ts`
-- Test files: `src/components/*.test.tsx`
-- Coverage target: 60%
-- All tests must pass before commit
-
-Run tests:
 ```bash
-pnpm test              # Run once
-pnpm test:watch        # Watch mode
-pnpm test:coverage     # With coverage report
+pnpm dev           # Start the development server
+pnpm build         # Type-check and create a production build
+pnpm preview       # Preview the production build
+pnpm lint          # Run ESLint with zero warnings allowed
+pnpm test          # Run the Vitest suite once
+pnpm test:watch    # Run tests in watch mode
+pnpm test:coverage # Run tests with V8 coverage
 ```
 
-## Project Structure
+## Data model
 
+`App.tsx` contains the CV data types:
+
+```text
+CVData
+├── header: name, title
+├── personal: phone, email
+├── skills: id, name, progress
+├── links?: id, label, url
+├── facts?: id, label, detail
+├── sections: id, title, body, locked?
+└── visibility?: personal, skills, links, facts
 ```
+
+Section bodies are stored as sanitized HTML so formatting and lists survive reloads, undo/redo, printing, and PDF saving. Allowed formatting is limited to basic emphasis, paragraphs, line breaks, and ordered/unordered lists.
+
+## Persistence
+
+The following `localStorage` keys are used:
+
+| Key | Purpose |
+| --- | --- |
+| `cv-data` | CV content and structure |
+| `cv-theme` | Light/dark editor theme |
+| `cv-locale` | English/Hungarian UI |
+| `cv-accent` | CV color palette |
+| `cv-font` | CV font family |
+| `cv-scale` | User zoom preference |
+
+The sidebar's **I am done — erase my data** action removes all six keys above and cancels pending debounced saves. The editor remains available with an empty document, but the removed content cannot be recovered by undo or reload.
+
+## Project structure
+
+```text
 src/
 ├── components/
-│   ├── CVEditor.tsx           # Main editor with header management
-│   ├── CVEditor.test.tsx       # Editor component tests
-│   ├── SidePanel.tsx           # Personal info + skills panel
-│   ├── SectionsPanel.tsx       # CV sections management
-│   ├── SideBar.tsx             # Print, PDF export, reset buttons
-│   └── SideBar.test.tsx        # Sidebar component tests
+│   ├── CVEditor.tsx
+│   ├── EditorHeader.tsx
+│   ├── PersonalSection.tsx
+│   ├── RichTextEditor.tsx
+│   ├── SectionCard.tsx
+│   ├── SectionDeleteDialog.tsx
+│   ├── SectionsPanel.tsx
+│   ├── SideBar.tsx
+│   ├── SidePanel.tsx
+│   ├── SidebarListSection.tsx
+│   └── SkillsSection.tsx
 ├── hooks/
-│   └── useLocalStorage.ts      # Custom hook for persistent state with debouncing
-├── App.tsx                     # Root component with state management
-├── App.css                     # App-level styles (buttons, modals, sidebar)
-├── index.css                   # Main stylesheet (A4 frame, responsive design, drag-drop)
-├── print.css                   # Print-specific styles (hidden UI, clean printing)
-├── main.tsx                    # React entry point
-└── test/
-    └── setup.ts                # Vitest + jsdom setup
+│   ├── useHistoryState.ts
+│   └── useLocalStorage.ts
+├── test/
+│   └── setup.ts
+├── App.tsx
+├── App.css
+├── i18n-context.ts
+├── i18n-data.ts
+├── i18n.tsx
+├── index.css
+├── main.tsx
+└── print.css
 ```
-
-## Code Quality Standards
-
-✅ **No !important flags** - All styles use proper CSS specificity hierarchy  
-✅ **TypeScript strict mode** - Full type safety across codebase  
-✅ **ESLint** - Zero warnings, consistent code style  
-✅ **Accessibility** - Semantic HTML, proper ARIA labels  
-✅ **Responsive** - Mobile-first, tested across breakpoints  
 
 ## Architecture
 
-### State Management
-- Centralized state in `App.tsx` with `CVData` type
-- Custom `useLocalStorage` hook for persistence (500ms debounce)
-- State lifted to parent components for data flow
+- `App` owns the CV document and appearance preferences.
+- `useLocalStorage` persists data and preferences with a 500 ms debounce.
+- `useHistoryState` manages document undo/redo.
+- `SideBar` contains history, language, appearance, print, and reset controls.
+- `CVEditor` renders the printable document.
+- `SidePanel` renders personal details, skills, links, and knowledge items.
+- `SectionsPanel` manages the reorderable rich-text CV sections.
+- `RichTextEditor` provides and sanitizes basic formatting.
 
-### Component Hierarchy
-```
-App.tsx (state hub)
-├── SideBar (export, print, reset)
-└── CVEditor (header editing)
-    ├── SidePanel (personal info + skills)
-    └── SectionsPanel (CV sections)
-```
+## Testing
 
-### CSS Architecture
-- **index.css** (900+ lines) - Main styling:
-  - A4 frame dimensions & layout
-  - Responsive breakpoints (mobile, tablet, laptop, desktop, ultra-wide)
-  - Drag-and-drop visual feedback
-  - Section locking styles
-  - Component-specific styles
-- **App.css** - Sidebar buttons, modals, autosave indicator
-- **print.css** - Print media queries (hides editing UI, clean formatting)
+Tests use Vitest, jsdom, and React Testing Library. Coverage thresholds are configured for component lines, statements, functions, and branches.
 
-### Data Types
-```typescript
-type CVHeaderData = { name: string; title: string }
-type CVPersonalData = { phone: string; email: string }
-type CVSkill = { id: string; name: string; progress: number }
-type CVSection = { id: string; title: string; body: string; locked?: boolean }
-type CVData = { header, personal, skills[], sections[] }
+```bash
+pnpm test
+pnpm test:coverage
 ```
 
-## Key Features in Detail
+## Browser support
 
-### Drag-and-Drop
-- **Sections**: Reorder with grab handles (⋮⋮), visual feedback during drag
-- **Skills**: Reorder with drag handles, maintains order in localStorage
-- Uses native drag/drop API with custom state management
-
-### Auto-Save
-- 500ms debounced save to localStorage
-- Real-time "● Saving..." indicator in top-right
-- Automatic recovery on page reload
-- No external API required
-
-### Responsive Breakpoints
-- **Mobile (≤480px)**: Single column layout, full-width CV frame
-- **Tablet (481-768px)**: Column layout, responsive widths
-- **Laptop (769-1024px)**: Side-by-side editor & sidebar
-- **Desktop (1025px+)**: Fixed A4 frame, wide sidebar
-- **Ultra-wide (1440px+)**: Increased padding
-
-### Print/PDF Export
-- Print button triggers browser print dialog
-- PDF export uses html2pdf.js with:
-  - A4 page size
-  - 2x scale for crisp output
-  - Automatic hiding of editing UI
-- Compatible with all major browsers
-
-## Development Workflow
-
-1. **Start dev server**: `pnpm dev`
-2. **Edit components**: React Hot Module Replacement (HMR) enabled
-3. **Run tests**: `pnpm test:watch`
-4. **Check linting**: `pnpm lint`
-5. **Build**: `pnpm build` (includes type checking)
-
-## Browser Support
-
-- Chrome/Edge (latest)
-- Firefox (latest)
-- Safari (latest)
-- Mobile browsers (iOS Safari, Chrome Mobile)
+Current versions of Chrome, Edge, Firefox, and Safari are supported. Rich-text commands and native drag-and-drop rely on modern browser APIs.
 
 ## License
 

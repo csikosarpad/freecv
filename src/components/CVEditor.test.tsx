@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import CVEditor from './CVEditor'
 import type { CVData } from '../App'
@@ -73,5 +74,92 @@ describe('CVEditor', () => {
 
     const titleHeading = screen.getByRole('heading', { level: 3, name: /senior ui developer/i })
     expect(titleHeading).toBeInTheDocument()
+  })
+
+  it('renders section formatting controls and rich content', () => {
+    render(
+      <CVEditor
+        cvData={{
+          ...mockCVData,
+          sections: [{
+            id: 'formatted',
+            title: 'Experience',
+            body: '<strong>Frontend</strong><ul><li>React</li></ul>',
+          }],
+        }}
+        setCVData={() => {}}
+        isSaving={false}
+      />
+    )
+
+    expect(screen.getByRole('toolbar', { name: /text formatting/i })).toBeInTheDocument()
+    expect(screen.getByText('Frontend').tagName).toBe('STRONG')
+    expect(screen.getByText('React').tagName).toBe('LI')
+  })
+
+  it('updates rich text section content', async () => {
+    const user = userEvent.setup()
+    const setCVData = vi.fn()
+
+    render(
+      <CVEditor
+        cvData={mockCVData}
+        setCVData={setCVData}
+        isSaving={false}
+      />,
+    )
+
+    const editor = screen.getAllByRole('textbox', { name: 'Section body' })[0]
+    await user.click(editor)
+    editor.innerHTML = 'Updated <strong>content</strong>'
+    editor.dispatchEvent(new InputEvent('input', { bubbles: true }))
+
+    expect(setCVData).toHaveBeenCalled()
+  })
+
+  it('renders editable links and additional details for older CV data', async () => {
+    const user = userEvent.setup()
+    const setCVData = vi.fn()
+
+    render(
+      <CVEditor
+        cvData={mockCVData}
+        setCVData={setCVData}
+        isSaving={false}
+      />,
+    )
+
+    expect(screen.getByRole('region', { name: 'Links' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Applied Knowledge' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /add link/i }))
+    await user.click(screen.getByRole('button', { name: /add item/i }))
+
+    expect(setCVData).toHaveBeenCalledTimes(2)
+  })
+
+  it('hides disabled sidebar blocks without deleting their data', () => {
+    render(
+      <CVEditor
+        cvData={{
+          ...mockCVData,
+          links: [{ id: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com' }],
+          facts: [{ id: 'fact', label: 'Applied Sciences', detail: 'Clean Code' }],
+          visibility: {
+            personal: false,
+            skills: false,
+            links: false,
+            facts: false,
+          },
+        }}
+        setCVData={() => {}}
+        isSaving={false}
+      />,
+    )
+
+    expect(screen.queryByText('Personal')).not.toBeInTheDocument()
+    expect(screen.queryByText('Skills')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Links' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Applied Knowledge' })).not.toBeInTheDocument()
   })
 })

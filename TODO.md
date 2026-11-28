@@ -1,105 +1,96 @@
 # Project TODO
 
-## ✅ Completed Features
+## Completed
 
-### 1) Package manager modernization
-- [x] Migrate from npm to pnpm
-- [x] Add `packageManager` field to package.json
-- [x] Remove `package-lock.json` and generate `pnpm-lock.yaml`
-- [x] Update README setup commands
+### Tooling and quality
 
-### 2) Add unit testing
-- [x] Add Vitest + React Testing Library + jsdom
-- [x] Create test environment setup
-- [x] Add test scripts (test, test:watch, test:coverage)
-- [x] Write component tests for CVEditor and SideBar
-- [x] Fix tests to work with new component props structure
-- [x] Coverage target: 60%
+- [x] pnpm package management
+- [x] TypeScript strict mode
+- [x] Vite development and production builds
+- [x] Vitest, jsdom, and React Testing Library setup
+- [x] ESLint with zero-warning validation
+- [x] Tests for document state, editor rendering, preferences, and rich text
 
-### 3) Responsive Design & Print Optimization
-- [x] Implement responsive design with CSS media queries
-- [x] A4 page optimization (210mm x 297mm)
-- [x] Print view with proper styling
-- [x] PDF export via html2pdf.js
-- [x] Breakpoints: 480px, 768px, 1024px, 1440px+
+### Core CV editing
 
-### 4) Drag-and-Drop & Interaction Improvements
-- [x] Visual grab handles for drag-and-drop
-- [x] Drag-and-drop feedback (opacity, border highlight)
-- [x] Section locking with 🔒/🔓 icons
-- [x] Lock/unlock prevents editing
-- [x] Visual distinction between locked/unlocked states
+- [x] Editable name, role, phone, and email
+- [x] Add, edit, delete, lock, and reorder sections
+- [x] Add, duplicate, edit, delete, and reorder skills
+- [x] Editable 0–100% skill levels
+- [x] Thin skill indicators with endpoint markers
+- [x] Undo and redo
+- [x] Confirmed section deletion and full reset
 
-### 5) Skills Section Enhancement
-- [x] Add/delete/copy skills
-- [x] Progress sliders (0-100%)
-- [x] Skill name validation
-- [x] Drag-to-reorder skills
-- [x] Quick action buttons
+### Rich content
 
-### 6) Header Section Editability
-- [x] Editable header (name, title)
-- [x] Edit mode toggle
-- [x] Inline editing support
-- [x] Click-to-edit button interface
+- [x] Rich-text section editor
+- [x] Bold, italic, underline, bulleted lists, and numbered lists
+- [x] Sanitized HTML persistence
+- [x] Editable links in the CV sidebar
+- [x] Editable additional professional knowledge items
+- [x] Individually persist the visibility of Personal, Skills, Links, and Applied Knowledge blocks
+- [x] Backward-compatible loading for CVs without the newer sidebar fields
 
-### 7) State Persistence with LocalStorage
-- [x] LocalStorage integration
-- [x] Auto-save with 500ms debounce
-- [x] Save/Loading indicators
-- [x] Reset button with confirmation
-- [x] Cross-session persistence
+### Persistence and preferences
 
-### 8) Sections Management
-- [x] Add section button
-- [x] Delete sections with confirmation
-- [x] Dynamic section creation
-- [x] LocalStorage persistence
-- [x] Visual feedback for actions
+- [x] Debounced `localStorage` auto-save
+- [x] Save status indicators
+- [x] Persistent light/dark theme
+- [x] Persistent English/Hungarian locale
+- [x] Persistent color palette, font, and zoom
+- [x] Safe reset limited to `cv-data`
+- [x] Safe-use modal for private versus shared devices
+- [x] Confirmed purge of all CV and appearance keys, including pending saves
 
-### 9) Component Refactoring
-- [x] Split CVEditor into logical components
-- [x] Create SidePanel (personal + skills)
-- [x] Create SectionsPanel (sections management)
-- [x] Maintain state management
-- [x] Update tests for new structure
+### Presentation
 
-### 10) Advanced Features & Polish
-- [x] CSS quality standards (no !important flags)
-- [x] CSS variables for reusable values (e.g., triangle border widths)
-- [x] Print CSS separation (print.css)
-- [x] Textarea auto-resize based on content
-- [x] Hide editing UI elements in print view
-- [x] Commented code cleanup
-- [x] ESLint compliance (0 warnings)
-- [x] TypeScript strict mode compliance
+- [x] Responsive editor layout
+- [x] Eight CV color palettes
+- [x] Three CV font families
+- [x] 2K/ultrawide editor scaling
+- [x] Visible drag and drop-target states
+- [x] A4 portrait print layout
+- [x] Browser-native print and **Save as PDF**
+- [x] Editor controls hidden in print output
+- [x] Large PDF image-conversion dependency removed
 
-## 📋 Project Summary
+## Verification
 
-**All 10 main feature categories completed!**
+Current validation commands:
 
-The CV Editor now includes:
-- ✨ Full CRUD operations (create, read, update, delete sections and skills)
-- 🎯 Rich drag-and-drop interactions with visual feedback
-- 💾 Automatic persistence with localStorage
-- 📱 Fully responsive across all device sizes
-- 🖨️ Print-ready and PDF export capabilities
-- 🔒 Section locking for content protection
-- 🧪 Comprehensive unit tests with 60%+ coverage
-- 📝 Clean, maintainable code with TypeScript and vanilla CSS
-- ♿ Accessibility compliance with semantic HTML
+```bash
+pnpm build
+pnpm test
+pnpm lint
+```
 
-## 🚀 Potential Future Enhancements
+## Backlog
 
-- [ ] Keyboard navigation and shortcuts
-- [ ] Undo/Redo functionality
-- [ ] Dark mode support
+### Editing and accessibility
+
+- [ ] Keyboard-accessible section and skill reordering
+- [ ] Configurable rich-text link insertion
+- [ ] Keyboard shortcuts for formatting and undo/redo
+- [ ] Accessible focus indicators for all drag/drop states
+- [ ] Rich-text toolbar state reflecting the current selection
+
+### Print and layout
+
+- [ ] Verify and tune long CV content across multiple printed pages
+- [ ] Define page-break behavior for very long rich-text sections
+- [ ] Add browser/E2E print regression checks
+
+### Product
+
 - [ ] Multiple CV templates
-- [ ] Export to DOCX/Google Docs
-- [ ] Cloud sync (Firebase/Supabase)
-- [ ] Sharing/collaboration features
-- [ ] Real-time preview
-- [ ] More comprehensive test coverage (integration tests)
-- [ ] E2E testing (Playwright/Cypress)
-- [ ] Performance monitoring
-- [ ] i18n (internationalization)
+- [ ] Import/export of JSON document backups
+- [ ] DOCX export
+- [ ] Optional cloud synchronization
+- [ ] Sharing and collaboration
+- [ ] More end-to-end tests
+
+### Code maintenance
+
+- [ ] Move shared CV types and update helpers into a dedicated model module
+- [ ] Normalize CSS selectors and shared design tokens
+- [ ] Add integration tests for complete editing and persistence flows
