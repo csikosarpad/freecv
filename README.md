@@ -31,6 +31,8 @@ A browser-based CV editor built with React, TypeScript, and Vite. It provides in
 - 90%, 100%, and 110% user zoom
 - Responsive automatic scaling for 2K and larger displays
 - English and Hungarian interface labels
+- Safe-use guidance for personal and shared devices
+- One-click, confirmed removal of all CV and appearance data
 
 ### Print and PDF
 
@@ -92,6 +94,8 @@ The following `localStorage` keys are used:
 | `cv-accent` | CV color palette |
 | `cv-font` | CV font family |
 | `cv-scale` | User zoom preference |
+
+The sidebar's **I am done — erase my data** action removes all six keys above and cancels pending debounced saves. The editor remains available with an empty document, but the removed content cannot be recovered by undo or reload.
 
 ## Project structure
 

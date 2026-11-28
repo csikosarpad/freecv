@@ -21,6 +21,8 @@ interface SideBarProps {
     onScaleChange?: (scale: CVScale) => void
     onToggleBlockVisibility?: (block: 'personal' | 'skills' | 'links' | 'facts') => void
   onReset: () => void
+  onPrivacy?: () => void
+  onErase?: () => void
 }
 
 const SideBar = ({
@@ -42,6 +44,8 @@ const SideBar = ({
     onScaleChange = () => {},
     onToggleBlockVisibility = () => {},
     onReset,
+    onPrivacy = () => {},
+    onErase = () => {},
 }: SideBarProps) => {
     const { t } = useI18n()
     return (
@@ -97,6 +101,12 @@ const SideBar = ({
                 </button>
                 <button onClick={onReset} className="button-reset" title={t('resetAllTitleAttr')}>
                     {t('resetAll')}
+                </button>
+                <button type="button" className="button-security" onClick={onPrivacy}>
+                    {t('safeUse')}
+                </button>
+                <button type="button" className="button-erase" onClick={onErase}>
+                    {t('finishedErase')}
                 </button>
                 <div className="sidebar-settings">
                     <fieldset className="sidebar-blocks">

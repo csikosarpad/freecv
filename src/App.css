@@ -61,6 +61,28 @@
   line-height: 1.2;
 }
 
+.button-security,
+.button-erase {
+  width: 100%;
+  min-height: 31px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.button-security {
+  border: 1px solid #1570ef;
+  background: #eff8ff;
+  color: #175cd3;
+}
+
+.button-erase {
+  border: 1px solid #b42318;
+  background: #fff4f2;
+  color: #b42318;
+}
+
 .button-secondary:hover:not(:disabled),
 .sidebar-select:hover {
   background: #f8fafc;
@@ -243,4 +265,36 @@ body[data-theme="dark"] .theme-button {
   border-color: #475467;
   background: #1f2937;
   color: #f2f4f7;
+}
+
+.privacy-list {
+  margin: 0 0 22px;
+  padding-left: 20px;
+  color: #475467;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.privacy-list li + li {
+  margin-top: 10px;
+}
+
+.privacy-modal .privacy-close {
+  width: auto;
+  min-width: 110px;
+}
+
+.privacy-modal,
+.erase-confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+body[data-theme="dark"] .privacy-list {
+  color: #e4e7ec;
 }

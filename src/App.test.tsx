@@ -50,7 +50,7 @@ describe('App reset flow', () => {
 
     expect(screen.getByDisplayValue('Updated Name')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /done/i }))
+    await user.click(screen.getByRole('button', { name: /^done$/i }))
     await user.click(screen.getByRole('button', { name: /undo/i }))
 
     expect(screen.getByRole('heading', { name: /arpad csikos/i })).toBeInTheDocument()
@@ -96,5 +96,37 @@ describe('App reset flow', () => {
     await waitFor(() => {
       expect(localStorage.getItem('cv-data')).toContain('arpad.csikos@gmail.com')
     })
+  })
+
+  it('explains safe use and erases all app data', async () => {
+    const user = userEvent.setup()
+
+    localStorage.clear()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: /safe use/i }))
+    expect(screen.getByRole('dialog', { name: /safe use of the cv editor/i })).toBeInTheDocument()
+    expect(screen.getByText(/public or shared computer/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /close/i }))
+
+    localStorage.setItem('cv-data', JSON.stringify({ header: { name: 'Private' } }))
+    localStorage.setItem('cv-theme', '"dark"')
+    localStorage.setItem('cv-locale', '"hu"')
+    localStorage.setItem('cv-accent', '"plum"')
+    localStorage.setItem('cv-font', '"serif"')
+    localStorage.setItem('cv-scale', '"110"')
+
+    await user.click(screen.getByRole('button', { name: /i am done/i }))
+    const dialog = screen.getByRole('alertdialog')
+    await user.click(within(dialog).getByRole('button', { name: /done — erase all my data/i }))
+
+    await waitFor(() => {
+      expect(localStorage.getItem('cv-data')).toBeNull()
+      expect(localStorage.getItem('cv-theme')).toBeNull()
+      expect(localStorage.getItem('cv-locale')).toBeNull()
+      expect(localStorage.getItem('cv-accent')).toBeNull()
+      expect(localStorage.getItem('cv-font')).toBeNull()
+      expect(localStorage.getItem('cv-scale')).toBeNull()
+    }, { timeout: 1000 })
   })
 })

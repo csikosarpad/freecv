@@ -39,6 +39,8 @@
 - [x] Persistent English/Hungarian locale
 - [x] Persistent color palette, font, and zoom
 - [x] Safe reset limited to `cv-data`
+- [x] Safe-use modal for private versus shared devices
+- [x] Confirmed purge of all CV and appearance keys, including pending saves
 
 ### Presentation
 

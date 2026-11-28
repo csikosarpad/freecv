@@ -120,13 +120,28 @@ const initialCVData: CVData = {
   ],
 }
 
+const emptyCVData: CVData = {
+  header: { name: '', title: '' },
+  personal: { phone: '', email: '' },
+  skills: [],
+  links: [],
+  facts: [],
+  sections: [],
+  visibility: {
+    personal: true,
+    skills: true,
+    links: true,
+    facts: true,
+  },
+}
+
 function App() {
-  const [storedCvData, setStoredCvData, isSaving] = useLocalStorage<CVData>('cv-data', initialCVData)
-  const [theme, setTheme] = useLocalStorage<Theme>('cv-theme', 'light')
-  const [locale, setLocale] = useLocalStorage<Locale>('cv-locale', 'en')
-  const [accent, setAccent] = useLocalStorage<CVAccent>('cv-accent', 'slate')
-  const [font, setFont] = useLocalStorage<CVFont>('cv-font', 'sans')
-  const [scale, setScale] = useLocalStorage<CVScale>('cv-scale', '100')
+  const [storedCvData, setStoredCvData, isSaving, clearStoredCvData] = useLocalStorage<CVData>('cv-data', initialCVData)
+  const [theme, setTheme, , clearStoredTheme] = useLocalStorage<Theme>('cv-theme', 'light')
+  const [locale, setLocale, , clearStoredLocale] = useLocalStorage<Locale>('cv-locale', 'en')
+  const [accent, setAccent, , clearStoredAccent] = useLocalStorage<CVAccent>('cv-accent', 'slate')
+  const [font, setFont, , clearStoredFont] = useLocalStorage<CVFont>('cv-font', 'sans')
+  const [scale, setScale, , clearStoredScale] = useLocalStorage<CVScale>('cv-scale', '100')
   const {
     value: cvData,
     setValue: setCVData,
@@ -137,6 +152,8 @@ function App() {
     canRedo,
   } = useHistoryState(storedCvData, setStoredCvData)
   const [showResetConfirm, setShowResetConfirm] = useState(false)
+  const [showPrivacyInfo, setShowPrivacyInfo] = useState(false)
+  const [showEraseConfirm, setShowEraseConfirm] = useState(false)
   const messages = getTranslations(locale)
 
   useEffect(() => {
@@ -164,6 +181,17 @@ function App() {
     setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))
   }
 
+  const handleEraseAll = () => {
+    clearHistory()
+    clearStoredCvData(emptyCVData)
+    clearStoredTheme('light')
+    clearStoredLocale('en')
+    clearStoredAccent('slate')
+    clearStoredFont('sans')
+    clearStoredScale('100')
+    setShowEraseConfirm(false)
+  }
+
   return (
     <I18nProvider locale={locale}>
       <div className="main-container">
@@ -185,6 +213,8 @@ function App() {
           onFontChange={setFont}
           onScaleChange={setScale}
           onReset={() => setShowResetConfirm(true)}
+          onPrivacy={() => setShowPrivacyInfo(true)}
+          onErase={() => setShowEraseConfirm(true)}
           onToggleBlockVisibility={(block) => setCVData((prev) => ({
             ...prev,
             visibility: {
@@ -202,6 +232,36 @@ function App() {
                 <button onClick={() => setShowResetConfirm(false)}>{messages.cancel}</button>
                 <button onClick={handleReset} className="button-destructive">
                   {messages.resetAll}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {showPrivacyInfo && (
+          <div className="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+            <div className="modal-content">
+              <h2 id="privacy-title">{messages.safeUseTitle}</h2>
+              <ul className="privacy-list">
+                <li>{messages.safeUseOwnDevice}</li>
+                <li>{messages.safeUseSharedDevice}</li>
+                <li>{messages.safeUseLocalStorage}</li>
+                <li>{messages.safeUseEraseReminder}</li>
+              </ul>
+              <button className="button-secondary privacy-close" onClick={() => setShowPrivacyInfo(false)}>
+                {messages.close}
+              </button>
+            </div>
+          </div>
+        )}
+        {showEraseConfirm && (
+          <div className="erase-confirm-modal" role="alertdialog" aria-modal="true">
+            <div className="modal-content">
+              <h2>{messages.eraseAllTitle}</h2>
+              <p>{messages.eraseAllDescription}</p>
+              <div className="modal-actions">
+                <button onClick={() => setShowEraseConfirm(false)}>{messages.cancel}</button>
+                <button className="button-destructive" onClick={handleEraseAll}>
+                  {messages.eraseAll}
                 </button>
               </div>
             </div>
