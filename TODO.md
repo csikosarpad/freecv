@@ -83,11 +83,26 @@ pnpm lint
 ### Product
 
 - [ ] Multiple CV templates
+- [ ] Build the local import preview and common `ImportCandidate` model ([plan](docs/IMPORT_SOURCES.md))
+- [ ] JSON Resume file import
+- [ ] GitHub public profile/project import
+- [ ] Europass JSON/XML import
+- [ ] LinkedIn user-export ZIP/CSV/PDF-assisted import
 - [ ] Import/export of JSON document backups
 - [ ] DOCX export
 - [ ] Optional cloud synchronization
 - [ ] Sharing and collaboration
 - [ ] More end-to-end tests
+
+### Privacy and production readiness
+
+- [ ] Add a complete privacy notice with operator, purpose, storage, retention, recipient, transfer, rights, and contact information
+- [ ] Make editing session-only by default and require opt-in for persistent `localStorage`
+- [ ] Add persistent-storage expiry and a prominent “do not save on this device” mode
+- [ ] Document hosting, logs, cache, CDN, and subprocessor behavior
+- [ ] Establish CSP, security headers, dependency security review, and incident process
+- [ ] Screen local/import architecture for DPIA requirements before production scale
+- [ ] Perform source-specific platform terms review before enabling each importer
 
 ### Code maintenance
 

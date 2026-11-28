@@ -2,6 +2,9 @@
 
 A browser-based CV editor built with React, TypeScript, and Vite. It provides inline CV editing, structured sidebar content, rich-text sections, local persistence, and A4 browser print/PDF output.
 
+Import planning is documented in [docs/IMPORT_SOURCES.md](docs/IMPORT_SOURCES.md).
+The legal/privacy scope and current implementation risk review are in [docs/LEGAL_PRIVACY_RISK_REVIEW.md](docs/LEGAL_PRIVACY_RISK_REVIEW.md).
+
 ## Features
 
 ### CV editing
