@@ -88,6 +88,9 @@ pnpm lint
 - [ ] GitHub public profile/project import
 - [ ] Europass JSON/XML import
 - [ ] LinkedIn user-export ZIP/CSV/PDF-assisted import
+- [x] LinkedIn Member Data Portability OAuth server and preview UI for the app owner's approved self-serve flow
+- [x] Netmask/DirectAdmin-compatible PHP OAuth adapter
+- [ ] Obtain approved third-party LinkedIn portability access for importing arbitrary members
 - [ ] Import/export of JSON document backups
 - [ ] DOCX export
 - [ ] Optional cloud synchronization

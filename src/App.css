@@ -61,6 +61,26 @@
   line-height: 1.2;
 }
 
+.button-linkedin {
+  min-height: 31px;
+  padding: 7px 9px;
+  border: 1px solid #0a66c2;
+  border-radius: 4px;
+  background: #0a66c2;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.button-linkedin:hover:not(:disabled) {
+  background: #004182;
+}
+
+.button-linkedin:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .button-security,
 .button-erase {
   width: 100%;
@@ -293,6 +313,118 @@ body[data-theme="dark"] .theme-button {
   place-items: center;
   padding: 20px;
   background: rgba(15, 23, 42, 0.55);
+}
+
+.linkedin-import-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.linkedin-import-content {
+  width: min(680px, 96vw);
+  max-height: min(820px, 92vh);
+  overflow: auto;
+}
+
+.linkedin-import-privacy,
+.import-error,
+.import-configuration-note {
+  padding: 10px 12px;
+  border-radius: 5px;
+  text-align: left;
+}
+
+.linkedin-import-privacy {
+  background: #eff8ff;
+  color: #175cd3;
+}
+
+.linkedin-import-steps {
+  color: #475467;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.import-error {
+  background: #fff4f2;
+  color: #b42318;
+}
+
+.import-configuration-note {
+  margin: 14px 0;
+  border: 1px solid #fedf89;
+  background: #fffaeb;
+  color: #7a2e0e;
+}
+
+.import-configuration-note p {
+  margin: 5px 0 0;
+  color: inherit;
+}
+
+.import-warnings {
+  max-height: 120px;
+  margin: 0 0 16px;
+  padding: 10px 10px 10px 30px;
+  overflow: auto;
+  border-radius: 5px;
+  background: #fff6ed;
+  color: #b54708;
+  text-align: left;
+}
+
+.linkedin-import-items {
+  display: grid;
+  gap: 8px;
+  max-height: 420px;
+  margin: 0 0 20px;
+  padding-right: 4px;
+  overflow: auto;
+}
+
+.linkedin-import-item {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 5px;
+  background: #fff;
+  color: #344054;
+  text-align: left;
+  cursor: pointer;
+}
+
+.linkedin-import-item > input {
+  margin: 2px 0 0;
+}
+
+.linkedin-import-item > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.linkedin-import-item > span > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #667085;
+  font-size: 11px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+body[data-theme="dark"] .linkedin-import-privacy,
+body[data-theme="dark"] .linkedin-import-steps,
+body[data-theme="dark"] .linkedin-import-item,
+body[data-theme="dark"] .import-configuration-note {
+  filter: brightness(0.82);
 }
 
 body[data-theme="dark"] .privacy-list {

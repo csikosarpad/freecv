@@ -23,6 +23,7 @@ interface SideBarProps {
   onReset: () => void
   onPrivacy?: () => void
   onErase?: () => void
+  onLinkedInImport?: () => void
 }
 
 const SideBar = ({
@@ -46,6 +47,7 @@ const SideBar = ({
     onReset,
     onPrivacy = () => {},
     onErase = () => {},
+    onLinkedInImport = () => {},
 }: SideBarProps) => {
     const { t } = useI18n()
     return (
@@ -98,6 +100,9 @@ const SideBar = ({
                     title={t('printCvTitle')}
                 >
                     {`▣ ${t('printCv')}`}
+                </button>
+                <button type="button" className="button-linkedin" onClick={onLinkedInImport}>
+                    {t('linkedInImport')}
                 </button>
                 <button onClick={onReset} className="button-reset" title={t('resetAllTitleAttr')}>
                     {t('resetAll')}

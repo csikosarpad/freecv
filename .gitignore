@@ -12,6 +12,8 @@ dist
 dist-ssr
 coverage
 *.local
+.env
+pdf
 
 # Editor directories and files
 .vscode/*
