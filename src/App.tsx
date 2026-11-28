@@ -2,6 +2,7 @@ import './App.css'
 
 import { useEffect, useState } from 'react'
 import SideBar from './components/SideBar.tsx'
+import LinkedInImportDialog, { type LinkedInImportCandidate } from './components/LinkedInImportDialog.tsx'
 import CVEditor from './components/CVEditor.tsx'
 import { useLocalStorage, removeFromLocalStorage } from './hooks/useLocalStorage.ts'
 import { useHistoryState } from './hooks/useHistoryState.ts'
@@ -154,6 +155,9 @@ function App() {
   const [showResetConfirm, setShowResetConfirm] = useState(false)
   const [showPrivacyInfo, setShowPrivacyInfo] = useState(false)
   const [showEraseConfirm, setShowEraseConfirm] = useState(false)
+  const [showLinkedInImport, setShowLinkedInImport] = useState(false)
+  const [linkedInCandidate, setLinkedInCandidate] = useState<LinkedInImportCandidate | null>(null)
+  const [linkedInLoadError, setLinkedInLoadError] = useState('')
   const messages = getTranslations(locale)
 
   useEffect(() => {
@@ -169,6 +173,40 @@ function App() {
       delete document.body.dataset.cvScale
     }
   }, [theme, accent, font, scale])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const importId = params.get('linkedinImport')
+    const importError = params.get('linkedinImportError')
+
+    if (importError) {
+      setLinkedInLoadError(
+        importError === 'user_cancelled_authorize' || importError === 'user_cancelled_login'
+          ? 'LinkedIn authorization was cancelled.'
+          : importError === 'invalid_scope_error'
+            ? 'LinkedIn rejected the data-portability permission. Add and approve the Member Data Portability (Member) product in the LinkedIn developer app.'
+            : 'LinkedIn import could not be completed.',
+      )
+      setShowLinkedInImport(true)
+    } else if (importId) {
+      fetch(`${import.meta.env.BASE_URL}api/linkedin/import/${encodeURIComponent(importId)}`)
+        .then(async (response) => {
+          if (!response.ok) throw new Error('expired')
+          const result = await response.json() as { candidate: LinkedInImportCandidate }
+          setLinkedInCandidate(result.candidate)
+          setShowLinkedInImport(true)
+        })
+        .catch(() => {
+          setLinkedInLoadError('The LinkedIn import preview expired. Start the import again.')
+          setShowLinkedInImport(true)
+        })
+    }
+
+    if (importId || importError) {
+      const nextUrl = `${window.location.pathname}${window.location.hash}`
+      window.history.replaceState({}, '', nextUrl)
+    }
+  }, [])
 
   const handleReset = () => {
     removeFromLocalStorage('cv-data')
@@ -215,6 +253,11 @@ function App() {
           onReset={() => setShowResetConfirm(true)}
           onPrivacy={() => setShowPrivacyInfo(true)}
           onErase={() => setShowEraseConfirm(true)}
+          onLinkedInImport={() => {
+            setLinkedInCandidate(null)
+            setLinkedInLoadError('')
+            setShowLinkedInImport(true)
+          }}
           onToggleBlockVisibility={(block) => setCVData((prev) => ({
             ...prev,
             visibility: {
@@ -266,6 +309,47 @@ function App() {
               </div>
             </div>
           </div>
+        )}
+        {showLinkedInImport && (
+          <LinkedInImportDialog
+            candidate={linkedInCandidate}
+            loadError={linkedInLoadError}
+            onClose={() => {
+              setShowLinkedInImport(false)
+              setLinkedInCandidate(null)
+              setLinkedInLoadError('')
+            }}
+            onImport={(candidate, selectedIds) => {
+              setCVData((prev) => {
+                const selectedSkills = candidate.skills.filter((skill) => selectedIds.has(`skill:${skill.id}`))
+                const selectedLinks = candidate.links.filter((link) => selectedIds.has(`link:${link.id}`))
+                const selectedSections = candidate.sections.filter((section) => selectedIds.has(`section:${section.id}`))
+                const existingSkillNames = new Set(prev.skills.map((skill) => skill.name.toLocaleLowerCase()))
+                const existingUrls = new Set((prev.links ?? []).map((link) => link.url))
+
+                return {
+                  ...prev,
+                  header: selectedIds.has('header')
+                    ? {
+                        name: candidate.header.name || prev.header.name,
+                        title: candidate.header.title || prev.header.title,
+                      }
+                    : prev.header,
+                  skills: [
+                    ...prev.skills,
+                    ...selectedSkills.filter((skill) => !existingSkillNames.has(skill.name.toLocaleLowerCase())),
+                  ],
+                  links: [
+                    ...(prev.links ?? []),
+                    ...selectedLinks.filter((link) => !existingUrls.has(link.url)),
+                  ],
+                  sections: [...prev.sections, ...selectedSections],
+                }
+              })
+              setShowLinkedInImport(false)
+              setLinkedInCandidate(null)
+            }}
+          />
         )}
         <CVEditor cvData={cvData} setCVData={setCVData} isSaving={isSaving} />
       </div>

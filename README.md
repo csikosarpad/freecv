@@ -2,6 +2,9 @@
 
 A browser-based CV editor built with React, TypeScript, and Vite. It provides inline CV editing, structured sidebar content, rich-text sections, local persistence, and A4 browser print/PDF output.
 
+Import planning is documented in [docs/IMPORT_SOURCES.md](docs/IMPORT_SOURCES.md).
+The legal/privacy scope and current implementation risk review are in [docs/LEGAL_PRIVACY_RISK_REVIEW.md](docs/LEGAL_PRIVACY_RISK_REVIEW.md).
+
 ## Features
 
 ### CV editing
@@ -52,6 +55,18 @@ pnpm dev
 ```
 
 Open the local URL printed by Vite, normally `http://localhost:5173`.
+
+LinkedIn Member Data Portability requires a backend. For a PHP/shared hosting deployment, build with `pnpm build` and upload the contents of `dist` to the configured subpath, such as `/freecv`. The build includes `api/linkedin.php` and `.htaccess`. Upload `.env` manually to the `/freecv` directory; `.htaccess` prevents direct download of that file.
+
+After the first successful consent, LinkedIn may need time to prepare the Member Snapshot. An empty snapshot is treated as a pending import, not as an empty CV; retry after several minutes.
+
+For Node hosting, copy `.env.example` to `.env`, set the LinkedIn app credentials and an approved exact HTTPS callback URL, then run `pnpm dev` or `pnpm build && pnpm start`. Local OAuth testing requires an HTTPS tunnel. Never commit `.env` or share the client secret.
+
+The LinkedIn developer application's redirect URL must exactly match `LINKEDIN_REDIRECT_URI`. The current self-serve product is intended for the consenting member's own data and is available to LinkedIn members located in the EEA or Switzerland; wider third-party use requires separately approved access.
+
+In the LinkedIn Developer Portal, open the application's **Products** tab and request **Member Data Portability (Member)**. The Auth page must no longer show an unavailable `r_dma_portability_self_serve` permission. Without that approved product, LinkedIn returns `invalid_scope_error`.
+
+For a subpath deployment, set `APP_BASE_PATH=/freecv` and `VITE_BASE_PATH=/freecv/`. Keep a root URL deployment on `/` instead. The Node server must be reachable behind the same HTTPS origin as the frontend callback path.
 
 ## Commands
 
@@ -131,6 +146,9 @@ src/
 ## Architecture
 
 - `App` owns the CV document and appearance preferences.
+- The `server` Node service performs LinkedIn OAuth and data portability requests; it keeps tokens and client secrets outside the browser.
+- LinkedIn import candidates are held in server memory for at most five minutes and are consumed once.
+- Shared PHP hosting uses `public/api/linkedin.php`; the candidate is held in an expiring PHP session and is consumed once.
 - `useLocalStorage` persists data and preferences with a 500 ms debounce.
 - `useHistoryState` manages document undo/redo.
 - `SideBar` contains history, language, appearance, print, and reset controls.
