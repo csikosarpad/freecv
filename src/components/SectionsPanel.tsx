@@ -13,21 +13,13 @@ const SectionsPanel = ({ cvData, setCVData }: SectionsPanelProps) => {
   const [draggedSectionId, setDraggedSectionId] = useState<string | null>(null)
   const [dropTargetSectionId, setDropTargetSectionId] = useState<string | null>(null)
   const [sectionToDelete, setSectionToDelete] = useState<string | null>(null)
-  const textareaRefs = useRef<{ [key: string]: HTMLTextAreaElement | null }>({})
+  const textareaRefs = useRef<{ [key: string]: HTMLElement | null }>({})
   const { t } = useI18n()
-
-  const autoResizeTextarea = (textarea: HTMLTextAreaElement) => {
-    textarea.style.height = 'auto'
-    textarea.style.height = `${textarea.scrollHeight}px`
-  }
 
   useEffect(() => {
     const sections = cvData.sections || []
     sections.forEach((section) => {
-      const textarea = textareaRefs.current[section.id]
-      if (textarea) {
-        autoResizeTextarea(textarea)
-      }
+      textareaRefs.current[section.id]?.removeAttribute('style')
     })
   }, [cvData.sections])
 
@@ -144,9 +136,8 @@ const SectionsPanel = ({ cvData, setCVData }: SectionsPanelProps) => {
                 setDropTargetSectionId(null)
               }}
               onTitleChange={(newTitle) => updateSectionTitle(section.id, newTitle)}
-              onBodyChange={(newBody, textarea) => {
+              onBodyChange={(newBody) => {
                 updateSectionBody(section.id, newBody)
-                autoResizeTextarea(textarea)
               }}
               onToggleLock={() => toggleSectionLock(section.id)}
               onDelete={() => setSectionToDelete(section.id)}

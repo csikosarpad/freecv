@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n-context'
 import type { Locale } from '../i18n-data'
+import type { CVAccent, CVData, CVFont, CVScale } from '../App'
 
 interface SideBarProps {
   isSaving: boolean
@@ -7,10 +8,18 @@ interface SideBarProps {
     canRedo: boolean
     theme: 'light' | 'dark'
     locale: Locale
+    accent?: CVAccent
+    font?: CVFont
+    scale?: CVScale
+    visibility?: CVData['visibility']
     onUndo: () => void
     onRedo: () => void
     onToggleTheme: () => void
     onLocaleChange: (locale: Locale) => void
+    onAccentChange?: (accent: CVAccent) => void
+    onFontChange?: (font: CVFont) => void
+    onScaleChange?: (scale: CVScale) => void
+    onToggleBlockVisibility?: (block: 'personal' | 'skills' | 'links' | 'facts') => void
   onReset: () => void
 }
 
@@ -20,42 +29,21 @@ const SideBar = ({
     canRedo,
     theme,
     locale,
+    accent = 'slate',
+    font = 'sans',
+    scale = '100',
+    visibility,
     onUndo,
     onRedo,
     onToggleTheme,
     onLocaleChange,
+    onAccentChange = () => {},
+    onFontChange = () => {},
+    onScaleChange = () => {},
+    onToggleBlockVisibility = () => {},
     onReset,
 }: SideBarProps) => {
-        const { t } = useI18n()
-
-    const handlePDFExport = async () => {
-        const element = document.querySelector('.cv-frame')
-        if (!element || !(element instanceof HTMLElement)) {
-            alert('CV frame not found')
-            return
-        }
-
-        document.body.classList.add('is-exporting-pdf')
-
-        try {
-            await new Promise<void>((resolve) => {
-                requestAnimationFrame(() => resolve())
-            })
-
-            const html2pdf = await import('html2pdf.js')
-            const options = {
-                margin: [6, 6, 6, 6] as [number, number, number, number],
-                filename: 'my-cv.pdf',
-                image: { type: 'png' as const, quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
-                jsPDF: { unit: 'mm' as const, format: 'a4', orientation: 'portrait' as const },
-                pagebreak: { mode: ['css', 'legacy'] as const },
-            }
-            await html2pdf.default().set(options).from(element).save()
-        } finally {
-            document.body.classList.remove('is-exporting-pdf')
-        }
-    }
+    const { t } = useI18n()
     return (
         <aside className="sidebar frame-container" aria-label="Editor actions">
             <h1>{t('appTitle')}</h1>
@@ -76,7 +64,8 @@ const SideBar = ({
 
             <div className="sidebar-actions">
                 <div className="sidebar-preferences">
-                    <button onClick={onToggleTheme} className="button-secondary" type="button">
+                    <button onClick={onToggleTheme} className="button-secondary theme-button" type="button">
+                        <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
                         {theme === 'light' ? t('darkMode') : t('lightMode')}
                     </button>
                     <label className="sidebar-select-field">
@@ -104,18 +93,63 @@ const SideBar = ({
                     className="button-print" 
                     title={t('printCvTitle')}
                 >
-                    {`🖨️ ${t('printCv')}`}
-                </button>
-                <button 
-                    onClick={handlePDFExport} 
-                    className="button-pdf" 
-                    title={t('exportPdfTitle')}
-                >
-                    {`📄 ${t('exportPdf')}`}
+                    {`▣ ${t('printCv')}`}
                 </button>
                 <button onClick={onReset} className="button-reset" title={t('resetAllTitleAttr')}>
                     {t('resetAll')}
                 </button>
+                <div className="sidebar-settings">
+                    <fieldset className="sidebar-blocks">
+                        <legend>{t('visibleBlocks')}</legend>
+                        {(['personal', 'skills', 'links', 'facts'] as const).map((block) => (
+                            <label key={block}>
+                                <input
+                                    type="checkbox"
+                                    checked={visibility?.[block] !== false}
+                                    onChange={() => onToggleBlockVisibility(block)}
+                                />
+                                <span>{t(block === 'facts' ? 'additionalDetails' : block)}</span>
+                            </label>
+                        ))}
+                    </fieldset>
+                    <div className="palette-control" aria-label={t('colorPalette')}>
+                        {(['blue', 'slate', 'green', 'plum', 'sky', 'charcoal', 'teal', 'violet'] as CVAccent[]).map((color) => (
+                            <button
+                                key={color}
+                                type="button"
+                                className={`palette-swatch${accent === color ? ' selected' : ''}`}
+                                data-accent={color}
+                                onClick={() => onAccentChange(color)}
+                                aria-label={`${t('color')}: ${color}`}
+                                aria-pressed={accent === color}
+                            />
+                        ))}
+                    </div>
+                    <label className="sidebar-select-field">
+                        <span>{t('font')}</span>
+                        <select
+                            className="sidebar-select"
+                            value={font}
+                            onChange={(event) => onFontChange(event.target.value as CVFont)}
+                        >
+                            <option value="sans">{t('sansFont')}</option>
+                            <option value="serif">{t('serifFont')}</option>
+                            <option value="mono">{t('monoFont')}</option>
+                        </select>
+                    </label>
+                    <label className="sidebar-select-field">
+                        <span>{t('zoom')}</span>
+                        <select
+                            className="sidebar-select"
+                            value={scale}
+                            onChange={(event) => onScaleChange(event.target.value as CVScale)}
+                        >
+                            <option value="90">90%</option>
+                            <option value="100">100%</option>
+                            <option value="110">110%</option>
+                        </select>
+                    </label>
+                </div>
             </div>
         </aside>
     )

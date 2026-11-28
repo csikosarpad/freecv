@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 import type { CVSkill } from '../App'
 import { useI18n } from '../i18n-context'
@@ -34,6 +34,7 @@ const SkillsSection = ({
           <li
             key={skill.id}
             className={`skill-item ${draggedSkillId === skill.id ? 'dragging' : ''} ${dropTargetSkillId === skill.id ? 'drop-target' : ''}`}
+            style={{ '--skill-progress': `${skill.progress}%` } as CSSProperties}
             draggable
             data-drop-label={t('dropHere')}
             onDragStart={() => {
@@ -87,6 +88,7 @@ const SkillsSection = ({
                   aria-label={t('skillProgress', { name: skill.name })}
                 />
                 <progress value={skill.progress} max="100" className="skill-progress-bar" />
+                <span className="skill-progress-dot" aria-hidden="true" />
                 <span className="skill-progress-value">{skill.progress}%</span>
               </div>
             </div>

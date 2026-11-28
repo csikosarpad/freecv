@@ -1,5 +1,6 @@
 import type { CVSection } from '../App'
 import { useI18n } from '../i18n-context'
+import RichTextEditor from './RichTextEditor'
 
 interface SectionCardProps {
   section: CVSection
@@ -7,10 +8,10 @@ interface SectionCardProps {
   onDragStart: () => void
   onDragEnd: () => void
   onTitleChange: (newTitle: string) => void
-  onBodyChange: (newBody: string, textarea: HTMLTextAreaElement) => void
+  onBodyChange: (newBody: string) => void
   onToggleLock: () => void
   onDelete: () => void
-  setTextareaRef: (element: HTMLTextAreaElement | null) => void
+  setTextareaRef: (element: HTMLElement | null) => void
 }
 
 const SectionCard = ({
@@ -53,13 +54,13 @@ const SectionCard = ({
         <label htmlFor={`body-${section.id}`} className="sr-only">
           {t('sectionBody')}
         </label>
-        <textarea
+        <RichTextEditor
           id={`body-${section.id}`}
           ref={setTextareaRef}
           className="section-body"
           value={section.body}
-          onChange={(event) => onBodyChange(event.target.value, event.currentTarget)}
-          disabled={section.locked}
+          onChange={onBodyChange}
+          readOnly={Boolean(section.locked)}
         />
       </div>
 

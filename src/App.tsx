@@ -24,6 +24,18 @@ export type CVSkill = {
   progress: number
 }
 
+export type CVLink = {
+  id: string
+  label: string
+  url: string
+}
+
+export type CVFact = {
+  id: string
+  label: string
+  detail: string
+}
+
 export type CVSection = {
   id: string
   title: string
@@ -35,10 +47,21 @@ export type CVData = {
   header: CVHeaderData
   personal: CVPersonalData
   skills: CVSkill[]
+  links?: CVLink[]
+  facts?: CVFact[]
   sections: CVSection[]
+  visibility?: {
+    personal?: boolean
+    skills?: boolean
+    links?: boolean
+    facts?: boolean
+  }
 }
 
 type Theme = 'light' | 'dark'
+export type CVAccent = 'blue' | 'slate' | 'green' | 'plum' | 'sky' | 'charcoal' | 'teal' | 'violet'
+export type CVFont = 'sans' | 'serif' | 'mono'
+export type CVScale = '90' | '100' | '110'
 
 const initialCVData: CVData = {
   header: {
@@ -54,6 +77,26 @@ const initialCVData: CVData = {
     { id: 'js', name: 'JavaScript, Ecmascript', progress: 80 },
     { id: 'ts', name: 'TypeScript', progress: 80 },
     { id: 'css', name: 'CSS, Sass', progress: 80 },
+  ],
+  links: [
+    { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/' },
+  ],
+  facts: [
+    {
+      id: 'applied-sciences',
+      label: 'Applied Sciences',
+      detail: 'Design patterns, Clean Code',
+    },
+    {
+      id: 'digital-engagement',
+      label: 'Digital Engagement',
+      detail: 'UX Design, Web Performance',
+    },
+    {
+      id: 'analysis-optimization',
+      label: 'Analysis and Optimization',
+      detail: '',
+    },
   ],
   sections: [
     {
@@ -81,6 +124,9 @@ function App() {
   const [storedCvData, setStoredCvData, isSaving] = useLocalStorage<CVData>('cv-data', initialCVData)
   const [theme, setTheme] = useLocalStorage<Theme>('cv-theme', 'light')
   const [locale, setLocale] = useLocalStorage<Locale>('cv-locale', 'en')
+  const [accent, setAccent] = useLocalStorage<CVAccent>('cv-accent', 'slate')
+  const [font, setFont] = useLocalStorage<CVFont>('cv-font', 'sans')
+  const [scale, setScale] = useLocalStorage<CVScale>('cv-scale', '100')
   const {
     value: cvData,
     setValue: setCVData,
@@ -95,11 +141,17 @@ function App() {
 
   useEffect(() => {
     document.body.dataset.theme = theme
+    document.body.dataset.cvAccent = accent
+    document.body.dataset.cvFont = font
+    document.body.dataset.cvScale = scale
 
     return () => {
       delete document.body.dataset.theme
+      delete document.body.dataset.cvAccent
+      delete document.body.dataset.cvFont
+      delete document.body.dataset.cvScale
     }
-  }, [theme])
+  }, [theme, accent, font, scale])
 
   const handleReset = () => {
     removeFromLocalStorage('cv-data')
@@ -121,11 +173,25 @@ function App() {
           canRedo={canRedo}
           theme={theme}
           locale={locale}
+          accent={accent}
+          font={font}
+          scale={scale}
+          visibility={cvData.visibility}
           onUndo={undo}
           onRedo={redo}
           onToggleTheme={toggleTheme}
           onLocaleChange={setLocale}
+          onAccentChange={setAccent}
+          onFontChange={setFont}
+          onScaleChange={setScale}
           onReset={() => setShowResetConfirm(true)}
+          onToggleBlockVisibility={(block) => setCVData((prev) => ({
+            ...prev,
+            visibility: {
+              ...prev.visibility,
+              [block]: prev.visibility?.[block] === false,
+            },
+          }))}
         />
         {showResetConfirm && (
           <div className="reset-confirm-modal" role="alertdialog" aria-modal="true">

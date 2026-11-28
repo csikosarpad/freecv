@@ -70,13 +70,31 @@ describe('App reset flow', () => {
     await user.click(screen.getByRole('button', { name: /dark mode/i }))
     expect(document.body.dataset.theme).toBe('dark')
 
-    await user.selectOptions(screen.getByRole('combobox'), 'hu')
+    await user.selectOptions(screen.getByRole('combobox', { name: /language/i }), 'hu')
 
     expect(screen.getByRole('button', { name: /vissza/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /összes törlése/i })).toBeInTheDocument()
     await waitFor(() => {
       expect(localStorage.getItem('cv-theme')).toContain('dark')
       expect(localStorage.getItem('cv-locale')).toContain('hu')
+    })
+  })
+
+  it('toggles sidebar CV blocks without deleting their content', async () => {
+    const user = userEvent.setup()
+
+    localStorage.clear()
+    render(<App />)
+
+    const personalToggle = screen.getByRole('checkbox', { name: /personal/i })
+    await user.click(personalToggle)
+    expect(screen.queryByRole('heading', { name: /personal/i })).not.toBeInTheDocument()
+
+    await user.click(personalToggle)
+    expect(screen.getByRole('heading', { name: /personal/i })).toBeInTheDocument()
+
+    await waitFor(() => {
+      expect(localStorage.getItem('cv-data')).toContain('arpad.csikos@gmail.com')
     })
   })
 })
